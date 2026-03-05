@@ -14,7 +14,6 @@ const options = program.opts();
 let js_data;
 let data;
 
-
 if (!options.input) {console.error("Please, specify input file"); process.exit(1) }
 else {
   if (fs.existsSync(options.input))
@@ -23,14 +22,27 @@ else {
      } 
   else { console.error("Cannot find input file"); process.exit(1) }
     }
-
-if (options.output) 
-    {fs.writeFileSync(options.output, data);
-    console.log(' ');}
+let resultData = js_data;
 
 if(options.normal) {
-  let filterd = js_data.filter(bank => bank.COD_STATE === 1);
-  if (options.display) console.log(filterd);
+  resultData = js_data.filter(bank => bank.COD_STATE == 1);
 }
 
-if (options.display) console.log(js_data);
+let finalResult = "";
+
+for (const bank of resultData) {
+    let line = "";
+    if (options.mfo) {
+        line += bank.MFO + " ";
+    }
+    line += bank.FULLNAME;
+    finalResult += line + "\n";
+}
+
+if (options.display) {
+    console.log(finalResult);
+}
+if (options.output) {
+    fs.writeFileSync(options.output, finalResult);
+    console.log('Data was successfully written');
+}
